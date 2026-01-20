@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>localStorage Test</title>
+</head>
+<body>
+    <h1>localStorage Integration Test</h1>
+    <div id="output"></div>
+    <script>
+        const output = document.getElementById('output');
+
+        // Check if karaokeSongs exists in localStorage
+        const songs = localStorage.getItem('karaokeSongs');
+        if (songs) {
+            const parsedSongs = JSON.parse(songs);
+            const songCount = Object.keys(parsedSongs).length;
+            output.innerHTML = `
+                <p>✅ localStorage 'karaokeSongs' found!</p>
+                <p>Total songs: ${songCount}</p>
+                <p>Last updated: ${localStorage.getItem('lastUpdated') || 'Never'}</p>
+                <p>Sample song: ${Object.values(parsedSongs)[0]?.title || 'None'}</p>
+            `;
+        } else {
+            output.innerHTML = `
+                <p>❌ No 'karaokeSongs' found in localStorage</p>
+                <p>This means the admin panel hasn't saved any songs yet.</p>
+            `;
+        }
+
+        // Test setting a test song
+        const testSongs = {
+            9999: { title: "Test Song", artist: "Test Artist", videoID: "dQw4w9WgXcQ" }
+        };
+        localStorage.setItem('karaokeSongs', JSON.stringify(testSongs));
+        localStorage.setItem('lastUpdated', new Date().toISOString());
+
+        output.innerHTML += '<p>✅ Test song added to localStorage</p>';
+    </script>
+</body>
+</html></content>
+<parameter name="filePath">c:\Users\sevi\Downloads\Karaoke\test.html

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title>ONLINEOKE</title>
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <style>
+            * { margin: 0; padding: 0; box-sizing: border-box; }
+            body { font-family: 'Arial', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+            .container { max-width: 1200px; margin: 0 auto; width: 100%; }
+            header { text-align: center; color: white; margin-bottom: 30px; }
+            header h1 { font-size: 3em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); margin-bottom: 10px; }
+            .controls { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+            .input-group { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+            input[type="text"] { flex: 1; min-width: 150px; padding: 12px; border: 2px solid #667eea; border-radius: 5px; font-size: 16px; }
+            button { padding: 12px 20px; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; transition: all 0.3s; }
+            #loadSong { background: #667eea; color: white; }
+            #loadSong:hover { background: #5568d3; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+            #reserveSong { background: #48bb78; color: white; }
+            #reserveSong:hover { background: #38a169; transform: translateY(-2px); box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+            button:disabled { opacity: 0.5; cursor: not-allowed; }
+            .message { padding: 10px; border-radius: 5px; margin-top: 10px; display: none; }
+            .message.success { background: #c6f6d5; color: #22543d; display: block; }
+            .message.error { background: #fed7d7; color: #742a2a; display: block; }
+            .main-content { display: grid; grid-template-columns: 1fr 280px; gap: 15px; grid-template-rows: auto auto auto; width: 100%; }
+            
+            #videoContainer { background: black; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.2); aspect-ratio: 16/9; width: 100%; grid-column: 1; grid-row: 1; }
+            
+            #songInfo { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); margin-bottom: 0; grid-column: 1; grid-row: 2; }
+            #songTitle { color: #667eea; margin-bottom: 10px; }
+            #songArtist { color: #666; margin-bottom: 0; }
+            #youtubeVideo { width: 100%; height: 100%; display: block; }
+            
+            .queue { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.2); height: fit-content; grid-column: 2; grid-row: 1 / 4; max-height: 80vh; overflow-y: auto; }
+            .queue h2 { color: #667eea; margin-bottom: 15px; font-size: 1.2em; }
+            #queueList { list-style: none; }
+            .queue-item { background: #f7fafc; padding: 10px; margin-bottom: 8px; border-radius: 5px; border-left: 4px solid #667eea; display: flex; justify-content: space-between; align-items: center; }
+            .queue-item span { color: #333; }
+            .remove-btn { background: #f56565; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; }
+            .remove-btn:hover { background: #e53e3e; }
+            .play-btn { background: #48bb78; color: white; padding: 5px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 5px; }
+            .play-btn:hover { background: #38a169; }
+            
+            /* Song Book Sidebar */
+            .songbook-sidebar { position: fixed; top: 0; right: -350px; width: 320px; height: 100vh; background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.1); transition: right 0.3s ease; z-index: 1000; padding: 20px; overflow-y: auto; }
+            .songbook-sidebar.open { right: 0; }
+            .songbook-toggle { position: fixed; top: 50%; right: 10px; transform: translateY(-50%); background: #667eea; color: white; border: none; padding: 12px 8px; border-radius: 5px 0 0 5px; cursor: pointer; z-index: 1001; box-shadow: -2px 0 5px rgba(0,0,0,0.2); }
+            .songbook-toggle:hover { background: #5568d3; }
+            .songbook-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #667eea; }
+            .songbook-header h2 { margin: 0; color: #667eea; font-size: 1.3em; }
+            #categoryFilter { padding: 5px; border: 1px solid #667eea; border-radius: 3px; background: white; color: #333; font-size: 14px; margin-left: 10px; }
+            .close-btn { background: #f56565; color: white; border: none; padding: 5px 10px; border-radius: 3px; cursor: pointer; font-size: 12px; }
+            .close-btn:hover { background: #e53e3e; }
+            .song-item { background: #f7fafc; padding: 10px; margin-bottom: 8px; border-radius: 5px; border-left: 4px solid #48bb78; cursor: pointer; transition: all 0.2s; }
+            .song-item:hover { background: #e2e8f0; transform: translateX(2px); }
+            .song-item-title { font-weight: bold; color: #333; font-size: 0.95em; }
+            .song-item-artist { font-size: 0.85em; color: #666; margin-top: 2px; }
+            
+            @media (max-width: 800px) {
+                .main-content { grid-template-columns: 1fr; }
+                #videoContainer { aspect-ratio: 16/9; }
+                .queue { grid-column: 1; grid-row: auto; max-height: none; }
+                header h1 { font-size: 2.2em; }
+                .input-group { flex-direction: column; }
+                .container { padding: 0; }
+                .songbook-sidebar { 
+                    position: static; 
+                    width: 100%; 
+                    height: auto; 
+                    max-height: 200px; 
+                    margin-top: 20px; 
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+                    border-radius: 10px;
+                }
+                .songbook-toggle { display: none; }
+                #songList { 
+                    display: flex; 
+                    overflow-x: auto; 
+                    gap: 10px; 
+                    padding: 10px; 
+                    scrollbar-width: thin;
+                    scrollbar-color: #667eea #f1f1f1;
+                }
+                #songList::-webkit-scrollbar { height: 6px; }
+                #songList::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+                #songList::-webkit-scrollbar-thumb { background: #667eea; border-radius: 3px; }
+                .song-item { 
+                    flex: 0 0 200px; 
+                    margin-bottom: 0; 
+                    white-space: normal;
+                    min-height: 60px;
+                }
+            }
+            
+            @media (max-width: 600px) {
+                body { padding: 10px; }
+                header h1 { font-size: 1.8em; }
+                header p { font-size: 0.9em; margin: 0; }
+                .controls { padding: 15px; margin-bottom: 15px; }
+                .input-group { gap: 5px; }
+                input[type="text"] { padding: 10px; font-size: 16px; min-width: 100px; }
+                button { padding: 10px 15px; font-size: 14px; }
+                .main-content { gap: 10px; }
+                #songInfo { padding: 15px; }
+                .queue { padding: 15px; }
+                .songbook-sidebar { 
+                    position: static; 
+                    width: 100%; 
+                    height: auto; 
+                    max-height: 180px; 
+                    margin-top: 15px; 
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+                    border-radius: 10px;
+                }
+                .songbook-toggle { display: none; }
+                #songList { 
+                    display: flex; 
+                    overflow-x: auto; 
+                    gap: 8px; 
+                    padding: 8px; 
+                    scrollbar-width: thin;
+                    scrollbar-color: #667eea #f1f1f1;
+                }
+                #songList::-webkit-scrollbar { height: 5px; }
+                #songList::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 3px; }
+                #songList::-webkit-scrollbar-thumb { background: #667eea; border-radius: 3px; }
+                .song-item { 
+                    flex: 0 0 180px; 
+                    margin-bottom: 0; 
+                    white-space: normal;
+                    min-height: 55px;
+                    padding: 8px;
+                }
+            }
+            
+            @media (max-width: 480px) {
+                body { padding: 8px; }
+                header h1 { font-size: 1.4em; }
+                header p { display: none; }
+                .controls { padding: 12px; margin-bottom: 10px; }
+                input[type="text"] { padding: 8px; font-size: 14px; }
+                button { padding: 8px 12px; font-size: 12px; }
+                #songInfo { padding: 12px; }
+                #songTitle { font-size: 1.1em; margin-bottom: 5px; }
+                #songArtist { font-size: 0.9em; }
+                .queue { padding: 12px; }
+                .queue h2 { font-size: 1em; }
+                .queue-item { padding: 8px; font-size: 0.9em; }
+                .songbook-sidebar { 
+                    position: static; 
+                    width: 100%; 
+                    height: auto; 
+                    max-height: 160px; 
+                    margin-top: 10px; 
+                    box-shadow: 0 2px 8px rgba(0,0,0,0.1); 
+                    border-radius: 10px;
+                }
+                .songbook-toggle { display: none; }
+                #songList { 
+                    display: flex; 
+                    overflow-x: auto; 
+                    gap: 6px; 
+                    padding: 6px; 
+                    scrollbar-width: thin;
+                    scrollbar-color: #667eea #f1f1f1;
+                }
+                #songList::-webkit-scrollbar { height: 4px; }
+                #songList::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 2px; }
+                #songList::-webkit-scrollbar-thumb { background: #667eea; border-radius: 2px; }
+                .song-item { 
+                    flex: 0 0 150px; 
+                    margin-bottom: 0; 
+                    white-space: normal;
+                    min-height: 50px;
+                    padding: 6px;
+                    font-size: 0.8em;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <!--Header with title-->
+            <header>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h1>ONLINEOKE</h1>
+                        <p>Your Online Karaoke Platform</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="Feedback.html" style="color: white; text-decoration: none; padding: 10px 20px; background: rgba(255, 255, 255, 0.2); border-radius: 25px; transition: all 0.3s;">💬 Feedback</a>
+                        <a href="supportMe.html" style="color: white; text-decoration: none; padding: 10px 20px; background: rgba(255, 255, 255, 0.2); border-radius: 25px; transition: all 0.3s;">Support Me ❤️</a>
+                    </div>
+                </div>
+            </header>
+
+            <!--Controls section -->
+            <div class="controls">
+                <div class="input-group">
+                    <input id="songID" type="text" placeholder="Enter song number">
+                    <button id="loadSong">Load Song</button>
+                    <button id="reserveSong">Reserve Song</button>
+                </div>
+                <div id="message" class="message"></div>
+            </div>
+
+            <div class="main-content">
+                <div>
+                    <!--Song info-->
+                    <div id="songInfo">
+                        <h2 id="songTitle">Song Title</h2>
+                        <h3 id="songArtist">Artist Name</h3>    
+                    </div>
+
+                    <!--YouTube video container-->  
+                    <div id="videoContainer">
+                        <iframe id="youtubeVideo" width="560" height="315" src="" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> 
+                    </div>
+                </div>
+
+                <!--Reservation queue-->
+                <div class="queue">
+                    <h2>Reserved Songs</h2>
+                    <ul id="queueList"></ul>
+                </div>
+            </div>
+
+            <!-- Song Book Sidebar -->
+            <button class="songbook-toggle" onclick="toggleSongBookSidebar()" title="Toggle Song Book">📚</button>
+            <div class="songbook-sidebar" id="songbookSidebar">
+                <div class="songbook-header">
+                    <h2>Song Book</h2>
+                    <select id="categoryFilter" onchange="filterSongs()"></select>
+                    <button class="close-btn" onclick="toggleSongBookSidebar()">×</button>
+                </div>
+                <div id="songList"></div>
+                <div style="text-align: center; margin-top: 20px; padding: 10px; border-top: 1px solid #667eea;">
+                    <a href="Feedback.html" style="color: #667eea; text-decoration: none; font-size: 0.9em; margin-right: 15px;">💬 Feedback</a>
+                    <a href="supportMe.html" style="color: #667eea; text-decoration: none; font-size: 0.9em; margin-right: 15px;">Support the Developer ❤️</a>
+                    <a href="admin.html" style="color: rgba(102, 126, 234, 0.7); text-decoration: none; font-size: 0.8em;">⚙️ Admin</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="background: rgba(0, 0, 0, 0.8); color: white; text-align: center; padding: 20px; margin-top: 30px;">
+            <div class="container">
+                <p>&copy; 2026 ONLINEOKE. All rights reserved.</p>
+                <p>Enjoy singing your favorite songs!</p>
+                <div style="margin-top: 10px;">
+                    <a href="Feedback.html" style="color: #667eea; text-decoration: none; margin: 0 15px;">💬 Feedback</a>
+                    <a href="supportMe.html" style="color: #667eea; text-decoration: none; margin: 0 15px;">Support Me ❤️</a>
+                    <a href="admin.html" style="color: rgba(102, 126, 234, 0.7); text-decoration: none; margin: 0 15px;">⚙️ Admin</a>
+                </div>
+            </div>
+        </footer>
+
+        <script src="https://www.youtube.com/iframe_api"></script>
+        <script>
+            // ==========================================
+            // GLOBAL VARIABLES
+            // ==========================================
+
+            // Currently loaded song ID for tracking
+            let currentSongID = null;
+
+            // Array to store reserved songs in queue
+            let reservedSongs = [];
+
+            // YouTube player instance (legacy - no longer used with iframe embedding)
+            let player;
+
+            // ==========================================
+            // SONG DATABASE
+            // ==========================================
+
+            // Main song database object containing all available songs
+            // Key: unique song ID (number), Value: song object with title, artist, and videoID
+            // Supports both full YouTube URLs and video IDs
+            let songDatabase = {
+    1020: {title:"Angels",artist:"Robbie Williams",videoID:"https://youtu.be/zPWPuQIClAM?si=10DD4-Ab-XKhAefO"},
+    1185: {title:"Beautiful in White",artist:"Shane Filan",videoID:"https://www.youtube.com/watch?v=c_zjgZaUj1w"},
+    1375: {title:"All of Me",artist:"John Legend",videoID:"https://youtu.be/x9vVGaxxiyI?si=uP8rCofhjq6ZVE26"},
+    1559: {title:"Anything For You",artist:"Gloria Estefan & Miami Sound Machine",videoID:"https://youtu.be/fYuCgpPARAQ?si=KMoOIjFD72HdiehU"},
+    1649: {title:"As Long As You Love Me",artist:"Backstreet Boys",videoID:"https://youtu.be/h0oahkr7dBk?si=Qv8t-MJIICLOz3mX"},
+    1799: {title:"365",artist:"Zedd & Katy Perry",videoID:"https://youtu.be/lorZ6EgOWyk?si=lWTvPqfhoRG6giRV"},
+    1859: {title:"Be Alright",artist:"Dean Lewis",videoID:"https://www.youtube.com/watch?v=TkAU5P3bY0E"},
+    1946: {title:"1-800-273-8255",artist:"Logic ft. Alessia Cara",videoID:"https://youtu.be/CHY5LjZ4g8g?si=Tc5lQfCSeRsUXdpxhttps"},
+    2048: {title:"Back in Black",artist:"AC/DC",videoID:"https://www.youtube.com/watch?v=pAgnJDJN4VA"},
+    2126: {title:"All For You",artist:"Cinderella",videoID:"https://youtu.be/3VchlbKOM6M?si=RalDzNKS3qJm8FiZ"},
+    2310: {title:"Buwan",artist:"Juan Karlos",videoID:"https://youtu.be/F9qjC5G9jj8?si=9-dS6ib_vHGzwfxf"},
+    2353: {title:"Anak",artist:"Freddie Aguilar (Karaoke)",videoID:"https://youtu.be/CGQy0grkcFg?si=hgx90XTctKMINZBa"},
+    2419: {title:"11:59",artist:"Zayn",videoID:"https://youtu.be/Aq5WXmQQooo?si=f7s3pqBl6rJ2zp0X"},
+    2432: {title:"2002",artist:"Anne-Marie",videoID:"https://youtu.be/X2CYECBSKlQ?si=i-eYrCwZuqn-twxV"},
+    2456: {title:"Baby One More Time",artist:"Britney Spears",videoID:"https://www.youtube.com/watch?v=C-u5WLJ9Yk4"},
+    2468: {title:"7 Years",artist:"Lukas Graham",videoID:"https://youtu.be/VDszO93CNEo?si=2DkQ8D8erIZizYcb"},
+    2501: {title:"2 Be Loved (Am I Ready)",artist:"Lizzo",videoID:"https://youtu.be/Z9Eb-XZ8XoY?si=nY2zaRCzRMeatqUL"},
+    2813: {title:"Baby",artist:"Justin Bieber ft. Ludacris",videoID:"https://www.youtube.com/watch?v=kffacxfA7G4"},
+    2817: {title:"42",artist:"Coldplay",videoID:"https://youtu.be/XuMDLY7PLmQ?si=dj5z5sMZR2Z9PDZA"},
+    2900: {title:"Backstreet’s Back (Karaoke)",artist:"Backstreet Boys",videoID:"https://www.youtube.com/watch?v=keejy6-6xt4"},
+    2934: {title:"Born to Be Wild",artist:"Steppenwolf",videoID:"https://www.youtube.com/watch?v=egMWlD3fLJ8"},
+    2943: {title:"Better Together",artist:"Jack Johnson",videoID:"https://www.youtube.com/watch?v=4B0C4lrK3Vg"},
+    2970: {title:"505",artist:"Arctic Monkeys",videoID:"https://youtu.be/k98MvBj6evg?si=B2kuTwZYYZgbkwYy"},
+    2976: {title:"100 Bad Days",artist:"AJR",videoID:"https://youtu.be/1rUgfgrzO6o?si=H3zBMAoaz8OZL3NI"},
+    3173: {title:"Billie Jean",artist:"Michael Jackson",videoID:"https://www.youtube.com/watch?v=Zi_XLOBDo_Y"},
+    3200: {title:"Always Be My Baby",artist:"David Cook",videoID:"https://youtu.be/zcUz-skZjdQ?si=PZCXw_-oc2RnMNQL"},
+    3296: {title:"1979",artist:"The Smashing Pumpkins",videoID:"https://youtu.be/5bHXNWDFOVM?si=KfhUY36MJ-i4VXZ_"},
+    3383: {title:"Ain’t No Sunshine",artist:"Bill Withers",videoID:"https://youtu.be/l0u4yd5Z6Kc?si=pn27D3t74jGuNo6x"},
+    3631: {title:"Another Love",artist:"Tom Odell",videoID:"https://youtu.be/N_9iA7tBH2Q?si=yb2KyxS7yFqWBBK0"},
+    3654: {title:"Afterglow",artist:"Ed Sheeran",videoID:"https://youtu.be/mlLl2WGW3Fs?si=2afosarbuUXZp8Es"},
+    3880: {title:"25 Minutes",artist:"Michael Learns to Rock",videoID:"https://youtu.be/fMlyH-A4wzg?si=-OiND-HJc9iKKUkW"},
+    48271: { title: "California Gurls", artist: "Katy Perry ft. Snoop Dogg", videoID: "https://youtu.be/I7DIJuY2CiY?si=mYxtlbZliitrianT" },
+    73590: { title: "Call Me Maybe", artist: "Carly Rae Jepsen", videoID: "https://youtu.be/MyUGXEL5TOI?si=n9ZyZe3UJAjB3mTO" },
+    61948: { title: "Call Out My Name", artist: "The Weeknd", videoID: "https://youtu.be/j1WxrFalotI?si=OCPjQfzTWWonNXRi" },
+    90436: { title: "Can't Help Falling in Love", artist: "Elvis Presley", videoID: "https://youtu.be/wfdzuNnPH-4?si=BlrH6g4Xz1I8hend" },
+    25681: { title: "Can't Take My Eyes Off You", artist: "Frankie Valli", videoID: "https://youtu.be/rMH45OMIjBE?si=6tW42Nex8ClddnJL" },
+    87152: { title: "Careless Whisper", artist: "George Michael!", videoID: "https://youtu.be/JeWRnfwtVnI?si=l-bFiSvwUshCS4-W" },
+    49063: { title: "Carry On Wayward Son", artist: "Kansas", videoID: "https://youtu.be/uwz3o5GNDTA?si=RVPkqgek3zuHGV_Q" },
+    16394: { title: "Castle on the Hill", artist: "Ed Sheeran", videoID: "https://youtu.be/kd6syziSLVY?si=fY7Bsw7Hdpq-5Bts" },
+    72815: { title: "Celebration", artist: "Kool & The Gang", videoID: "https://youtu.be/Cm_rQ1YUcsw?si=Xo1pG7740Ol99xmt" },
+    58402: { title: "Chandelier", artist: "Sia", videoID: "https://youtu.be/H3SLTzySlCU?si=DE7FPwb-qkhtSq3m" },
+    39287: { title: "Chances", artist: "Air Supply", videoID: "https://youtu.be/WNV7TqlgwAo?si=4-FvDq3c-ObQ7zQS" },
+    94620: { title: "Chasing Cars", artist: "Snow Patrol", videoID: "https://youtu.be/wGJCB8nd5Bw?si=xOXpW9aCAE_qqabP" },
+    51784: { title: "Cheap Thrills", artist: "Sia", videoID: "https://youtu.be/HiuDdQeUyUc?si=RjSaKdek-vCLCfgK" },
+    60839: { title: "Cherry on Top", artist: "BINI", videoID: "https://youtu.be/wiRUDhT-rzI?si=0qZNiY_dDiY168Ju" },
+    27546: { title: "Clarity", artist: "Zedd ft. Foxes", videoID: "https://youtu.be/AuSFJytlq-M?si=Qs9Wwi8K2ZGvqEO1" },
+    81930: { title: "Close to You", artist: "The Carpenters", videoID: "https://youtu.be/kWTCtLNLAVU?si=bBpk7gxJWk-ixWW_" },
+    45071: { title: "Come What May", artist: "Air Supply", videoID: "https://youtu.be/sO6H47D1CAU?si=8uLO430Pee4BWqjt" },
+    79364: { title: "Come Away With Me", artist: "Norah Jones", videoID: "https://youtu.be/069z0iRpvOA?si=MmeoqLOZ60LOS-N3" },
+    16805: { title: "Come On Eileen", artist: "Dexys Midnight Runners", videoID: "https://youtu.be/J510SEZLLy8?si=Wl0JzeyW8L_5hKY1" },
+    93247: { title: "Come Together", artist: "The Beatles", videoID: "https://youtu.be/_pzmjv9XPZg?si=aRNlOGtx9QICULwl" },
+    54618: { title: "Come Inside Of My Heart ", artist: "IV of Spades", videoID: "https://youtu.be/VQoFGF3cNv8?si=jhMR1obBVJ9213C8" },
+    70129: { title: "Cooler Than Me", artist: "Mike Posner", videoID: "https://youtu.be/DC3LY7K7WOI?si=FP9SoYu4-BsKMtF8" },
+    38465: { title: "Counting Stars", artist: "OneRepublic", videoID: "https://youtu.be/QLO8UkaeVZY?si=cw_SzrcU1N5LUAOF" },
+    65981: { title: "Crazy", artist: "Kenny Rogers", videoID: "https://youtu.be/khnsjOmPZ4A?si=ljmG-EBG5HlJVaD7" },
+    81456: { title: "Crazy for You", artist: "Madonna", videoID: "https://youtu.be/lb_-GT9ZLgU?si=SZy4eX-yKsSAPt7P" },
+    29740: { title: "Crazy Little Thing Called Love", artist: "Queen", videoID: "https://youtu.be/F6RDBxnCfkE?si=FaClh9IFRgKbNQqk" },
+    57382: { title: "Creep", artist: "Radiohead", videoID: "https://youtu.be/8mK_remhVlM?si=sTSqtEVeP_AmnLlW" },
+    92074: { title: "Chasing Pavements", artist: "Adele", videoID: "https://youtu.be/YEj-kAKCJ_Y?si=CwhzwrnKCzfRxC52" },
+    43819: { title: "Chinito", artist: "Yeng Constantino", videoID: "https://youtu.be/Zd5fGGRZWaA?si=HMrCRwiXLbdp-CVX" },
+    86052: { title: "Candle in the Wind", artist: "Elton John", videoID: "https://youtu.be/W4_ZSKxgu9s?si=YQdR7ReC7NG5fEnJ" },
+    38421: { title: "Dahil Ikaw", artist: "True Faith", videoID: "" },
+    59274: { title: "Dahil Mahal Na Mahal Kita", artist: "Roselle Nava", videoID: "" },
+    81736: { title: "Dance With My Father", artist: "Luther Vandross", videoID: "" },
+    46098: { title: "Dancing Queen", artist: "ABBA", videoID: "" },
+    72941: { title: "Dangerous Woman", artist: "Ariana Grande", videoID: "" },
+    90563: { title: "Dark Horse", artist: "Katy Perry", videoID: "" },
+    64182: { title: "Dayang-Dayang", artist: "Pilita Corrales", videoID: "" },
+    27390: { title: "Demons", artist: "Imagine Dragons", videoID: "" },
+    81405: { title: "Desperado", artist: "Eagles", videoID: "" },
+    50627: { title: "Die With A Smile", artist: "Lady Gaga & Bruno Mars", videoID: "" },
+    39284: { title: "Dilaw", artist: "Maki", videoID: "" },
+    67815: { title: "Dito Sa Puso Ko", artist: "Jaya", videoID: "" },
+    95142: { title: "Do I Need To Say I Love You", artist: "Bryan Adams", videoID: "" },
+    73409: { title: "Don't Know What To Do", artist: "Ric Segreto", videoID: "" },
+    82046: { title: "Don't Stop Believin'", artist: "Journey", videoID: "" },
+    46937: { title: "Double Take", artist: "Dhruv", videoID: "" },
+    15892: { title: "Down", artist: "Jay Sean ft. Lil Wayne", videoID: "" },
+    60753: { title: "Dreaming Of You", artist: "Selena", videoID: "" },
+    89420: { title: "Driver's License", artist: "Olivia Rodrigo", videoID: "" },
+    23586: { title: "Drops of Jupiter", artist: "Train", videoID: "" },
+    74631: { title: "Dulo Ng Hangganan", artist: "IV of Spades", videoID: "" },
+    58209: { title: "Dynamite", artist: "BTS", videoID: "" },
+    91374: { title: "Dying Inside To Hold You", artist: "Timmy Thomas", videoID: "" },
+    46851: { title: "Dancing On My Own", artist: "Calum Scott", videoID: "" },
+    39064: { title: "Di Bale Na Lang", artist: "Gary Valenciano", videoID: "" },
+    72480: { title: "Dahan-Dahan", artist: "Lola Amour", videoID: "" },
+    85693: { title: "Dati", artist: "Sam Concepcion ft. Tippy Dos Santos & Quest", videoID: "" },
+    14927: { title: "Dear No One", artist: "Tori Kelly", videoID: "" },
+    63158: { title: "Despacito", artist: "Luis Fonsi ft. Daddy Yankee", videoID: "" },
+    97240: { title: "Dust in the Wind", artist: "Kansas", videoID: "" },
+    51842: { title: "Earned It", artist: "The Weeknd", videoID: "https://youtu.be/0sfQCoGvIcw?si=r-D-Y-duX6y6JjAl" },
+    73915: { title: "Easy On Me", artist: "Adele", videoID: "https://youtu.be/UTlBtVWPg28?si=Zg5h5S1VoUEYKMmB" },
+    60438: { title: "End Of Beginning", artist: "DJO", videoID: "https://youtu.be/MBpXgRwXXU4?si=39FYkPmRBH5wBq4j" },
+    89274: { title: "Estranghero", artist: "Cup of Joe", videoID: "https://youtu.be/flEUW6Qx87Q?si=vVsfxdPKCV0jk10C" },
+    17639: { title: "Eroplanong Papel", artist: "December Avenue", videoID: "https://youtu.be/IQiPEPUwsRE?si=LI36qwA64Jd3WIeF" },
+    94726: { title: "Eba", artist: "Kiyo", videoID: "https://youtu.be/c5Aq82v_TbI?si=mK_0Cf3WU9Y4Hp4F" },
+    38195: { title: "Enchanted", artist: "Taylor Swift", videoID: "https://youtu.be/hetd0gGHAE4?si=_gwlfzQ7tp5L2dsQ" },
+    56082: { title: "Every Breath You Take", artist: "The Police", videoID: "https://youtu.be/m1IuB25aLsY?si=HT1QSycPqLiI1Qls" },
+    72490: { title: "Ehu Girl", artist: "Kolohe Kai", videoID: "https://youtu.be/ZWHP8-ydpv0?si=mOt4hRNw0qLZuseD" },
+    13846: { title: "Everytime", artist: "Britney Spears", videoID: "https://youtu.be/hxSaM1LnUcE?si=UpAaNHwFIry1G8Ri" },
+    90571: { title: "Ere", artist: "Juan Karlos", videoID: "https://youtu.be/hPE3uZblGvU?si=LbM9x3e5L1Z3qBPU" },
+    46982: { title: "Every Woman In The World", artist: "Air Supply", videoID: "https://youtu.be/jWYRiaKoCZk?si=YwzQZ2KSZyMm6MpF" },
+    28674: { title: "Escape", artist: "Enrique Eglesias", videoID: "https://youtu.be/pRregxUT1LQ?si=tNHCPVBWLmqoZY-h" },
+    65139: { title: "Eternal Flame", artist: "The Bangles", videoID: "https://youtu.be/cP1zcJrkbYM?si=NMlQHwsPst_SKAk0" },
+    80726: { title: "Everlong", artist: "Foo Fighters", videoID: "https://youtu.be/FB_1lXUflvc?si=I-Rn-kdqnvLl0Etm" },
+    49518: { title: "Every Rose Has Its Thorn", artist: "Poison", videoID: "" },
+    17496: { title: "Everybody's Talkin'", artist: "Harry Nilsson", videoID: "https://youtu.be/MezaDpMCOOo?si=LkufLuYtCZ245Eq8" },
+    93605: { title: "Everything", artist: "Michael Bublé", videoID: "https://youtu.be/m9gNHYkoh-U?si=u0FJ4ei3wIAKskc7" },
+    74218: { title: "Eyes, Nose, Lips", artist: "Taeyang", videoID: "https://youtu.be/5qNg84cGzVQ?si=Wa5Tiubwj6Pdtowy" },
+    31984: { title: "Exile", artist: "Taylor Swift ft. Bon Iver", videoID: "https://youtu.be/5fvcSBrARGs?si=ZgFQ4a0hD9pXodv7" },
+    58347: { title: "Empire State of Mind", artist: "Jay-Z ft. Alicia Keys", videoID: "https://youtu.be/52WbRVGAUBI?si=yITga0h0LFOYMLDI" },
+    86129: { title: "Elastic Heart", artist: "Sia", videoID: "https://youtu.be/YGad0B9C3Fw?si=nWR16Qp34JSjlZC6" },
+    27064: { title: "Every Thing I Own", artist: "Bread", videoID: "https://youtu.be/0ZBs517zZ8Y?si=1oaGhtsFZ3TbNwQJ" },
+    91457: { title: "Evermore", artist: "Taylor Swift", videoID: "https://youtu.be/Lep4-Y_y3F0?si=bG7FEdLQz4gD2wXD" },
+    43698: { title: "Everybody Hurts", artist: "R.E.M.", videoID: "https://youtu.be/Nyn4MreKIk4?si=JN18tARmlBZpC-uH" },
+    70215: { title: "Easy", artist: "Commodores", videoID: "https://youtu.be/iU8ZofhzVb4?si=jZBeytVE3jRv1M3I" },
+    15873: { title: "Emotions", artist: "Mariah Carey", videoID: "https://youtu.be/UHqe2_mJZDM?si=MEoligR4FOu9I7qV" },
+    68941: { title: "Especially for You", artist: "Kylie Minogue & Jason Donovan", videoID: "https://youtu.be/L48ZimFM-6U?si=oAmaatlR3qGZzD55" },
+    32096: { title: "Even If", artist: "Jam Morales", videoID: "https://youtu.be/rYJqg-ZE8SE?si=rgsBrkz-5KMPXQBC" },
+    87504: { title: "Ever After", artist: "Bonnie Bailey", videoID: "https://youtu.be/paeBgcIOFxU?si=FZXUJIoVoxChV09z" },
+    //F
+    74291: { title: "Fallen", artist: "Lola Amour", videoID: "https://youtu.be/F1u0rzWYYFc?si=QD583RihGH2XniYq" },
+    31874: { title: "Faithfully", artist: "Journey", videoID: "https://youtu.be/Kz2BS8Nk3Ho?si=TQipkjcPvoHMu00a" },
+    95603: { title: "Fast Car", artist: "Tracy Chapman", videoID: "https://youtu.be/HDqQWFviVHA?si=v3RDToEHPnSGtVvj" },
+    58417: { title: "Fight Song", artist: "Rachel Platten", videoID: "https://youtu.be/KHvFXxS9Uw0?si=Q20A9Wqq6jtWaIGL" },
+    72950: { title: "Fix You", artist: "Coldplay", videoID: "https://youtu.be/NK-xe3k6pVk?si=gPYuTltFdw35ZuJc" },
+    46128: { title: "Fly Me to the Moon", artist: "Frank Sinatra", videoID: "https://youtu.be/2-7VP2zn83w?si=i2s8D7Qecaxg-ca0" },
+    80346: { title: "Forevermore", artist: "Side A", videoID: "https://youtu.be/Hqt8w7_CVwM?si=ZnQd7s7JwCzRJBqH" },
+    19584: { title: "From This Moment On", artist: "Shania Twain", videoID: "" },
+    67039: { title: "Firework", artist: "Katy Perry", videoID: "" },
+    92841: { title: "Foolish Heart", artist: "Steve Perry", videoID: "" },
+    35602: { title: "Friday I'm in Love", artist: "The Cure", videoID: "" },
+    51987: { title: "Feeling Good", artist: "Michael Bublé", videoID: "" },
+    84730: { title: "Fields of Gold", artist: "Sting", videoID: "" },
+    23859: { title: "Forever Young", artist: "Alphaville", videoID: "" },
+    69124: { title: "Footloose", artist: "Kenny Loggins", videoID: "" },
+    47016: { title: "For You I Will", artist: "Monica", videoID: "" },
+    82957: { title: "Faded", artist: "Alan Walker", videoID: "" },
+    16483: { title: "Fixing a Broken Heart", artist: "Indecent Obsession", videoID: "" },
+    90572: { title: "Fly Away", artist: "Lenny Kravitz", videoID: "" },
+    38726: { title: "Forever", artist: "Chris Brown", videoID: "" },
+    64198: { title: "First Love", artist: "Utada Hikaru", videoID: "" },
+    29840: { title: "Father and Son", artist: "Cat Stevens", videoID: "" },
+    75614: { title: "Free Fallin'", artist: "Tom Petty", videoID: "" },
+    18395: { title: "Feeling This Way", artist: "Journey", videoID: "" },
+    90247: { title: "Finally Found Someone", artist: "Barbra Streisand & Bryan Adams", videoID: "" },
+    56481: { title: "Fireflies", artist: "Owl City", videoID: "" },
+    32095: { title: "Fall for You", artist: "Secondhand Serenade", videoID: "" },
+    87926: { title: "Foolish Games", artist: "Jewel", videoID: "" },
+    41068: { title: "Forever and Always", artist: "Taylor Swift", videoID: "" },
+    69370: { title: "Friends", artist: "Marshmello & Anne-Marie", videoID: "" },
+    //G
+    84129: { title: "Gangsta's Paradise", artist: "Coolio", videoID: "" },
+    37250: { title: "Get Lucky", artist: "Daft Punk ft. Pharrell Williams", videoID: "" },
+    61983: { title: "Give Me Love", artist: "Ed Sheeran", videoID: "" },
+    92841: { title: "Grenade", artist: "Bruno Mars", videoID: "" },
+    48632: { title: "Good Riddance (Time of Your Life)", artist: "Green Day", videoID: "" },
+    75319: { title: "Girls Like You", artist: "Maroon 5 ft. Cardi B", videoID: "" },
+    19485: { title: "God Gave Me You", artist: "Bryan White", videoID: "" },
+    86042: { title: "God Is a Woman", artist: "Ariana Grande", videoID: "" },
+    53197: { title: "Gravity", artist: "John Mayer", videoID: "" },
+    67849: { title: "Goodbye", artist: "Air Supply", videoID: "" },
+    20468: { title: "Girls Just Want to Have Fun", artist: "Cyndi Lauper", videoID: "" },
+    94726: { title: "Go Your Own Way", artist: "Fleetwood Mac", videoID: "" },
+    38295: { title: "Good Life", artist: "OneRepublic", videoID: "" },
+    59104: { title: "Gimme! Gimme! Gimme! (A Man After Midnight)", artist: "ABBA", videoID: "" },
+    74319: { title: "Green Green Grass of Home", artist: "Tom Jones", videoID: "" },
+    16938: { title: "Girl on Fire", artist: "Alicia Keys", videoID: "" },
+    82415: { title: "Goodbye My Lover", artist: "James Blunt", videoID: "" },
+    43567: { title: "Gravity", artist: "Sara Bareilles", videoID: "" },
+    60821: { title: "God Only Knows", artist: "The Beach Boys", videoID: "" },
+    27964: { title: "Gusto Kita", artist: "Sheryn Regis", videoID: "" },
+    79140: { title: "Golden", artist: "Harry Styles", videoID: "" },
+    36485: { title: "Give Me Everything", artist: "Pitbull ft. Ne-Yo, Afrojack & Nayer", videoID: "" },
+    92547: { title: "Goodbye Yellow Brick Road", artist: "Elton John", videoID: "" },
+    58391: { title: "Greatest Love of All", artist: "Whitney Houston", videoID: "" },
+    41026: { title: "Gloria", artist: "Laura Branigan", videoID: "" },
+    67248: { title: "Get Here", artist: "Oleta Adams", videoID: "" },
+    23956: { title: "Girl Crush", artist: "Little Big Town", videoID: "" },
+    85190: { title: "Gangnam Style", artist: "PSY", videoID: "" },
+    46823: { title: "Goodbye Stranger", artist: "Supertramp", videoID: "" },
+    59714: { title: "Good Morning", artist: "Kanye West", videoID: "" },
+};;
+
+            // ==========================================
+            // LOCAL STORAGE FUNCTIONS
+            // ==========================================
+
+            /**
+             * Loads songs from localStorage and merges with default database
+             * Allows admin panel changes to persist across sessions
+             */
+            function loadSongsFromStorage() {
+                const savedSongs = localStorage.getItem('karaokeSongs');
+                if (savedSongs) {
+                    try {
+                        const parsedSongs = JSON.parse(savedSongs);
+                        // Merge with default songs, preferring saved ones (admin updates override defaults)
+                        songDatabase = { ...songDatabase, ...parsedSongs };
+                        console.log('Loaded', Object.keys(parsedSongs).length, 'songs from storage');
+                    } catch (e) {
+                        console.error('Error loading songs from storage:', e);
+                    }
+                }
+            }
+
+            /**
+             * Saves current song database to localStorage
+             * Called after admin panel modifications
+             */
+            function saveSongsToStorage() {
+                try {
+                    localStorage.setItem('karaokeSongs', JSON.stringify(songDatabase));
+                    localStorage.setItem('lastUpdated', new Date().toISOString());
+                    console.log('Songs saved to storage');
+                } catch (e) {
+                    console.error('Error saving songs to storage:', e);
+                }
+            }
+
+            // ==========================================
+            // UI POPULATION FUNCTIONS
+            // ==========================================
+
+            /**
+             * Populates the category filter dropdown with available song starting letters
+             * Only includes letters A-Z, excludes numbers for category filtering
+             */
+            function populateCategories() {
+                const categories = new Set();
+                Object.values(songDatabase).forEach(song => {
+                    const firstChar = song.title.charAt(0).toUpperCase();
+                    if (firstChar >= 'A' && firstChar <= 'Z') {
+                        categories.add(firstChar);
+                    }
+                });
+                const categoryFilter = document.getElementById('categoryFilter');
+                categoryFilter.innerHTML = '<option value="all">All</option>';
+                Array.from(categories).sort().forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    categoryFilter.appendChild(option);
+                });
+            }
+
+            // ==========================================
+            // UTILITY FUNCTIONS
+            // ==========================================
+
+            /**
+             * Displays temporary success/error messages to user
+             * @param {string} text - Message to display
+             * @param {string} type - Message type ('success' or 'error')
+             */
+            function showMessage(text, type) {
+                const messageEl = document.getElementById('message');
+                messageEl.innerText = text;
+                messageEl.className = `message ${type}`;
+                setTimeout(() => { messageEl.className = 'message'; }, 3000);
+            }
+
+            /**
+             * Extracts YouTube video ID from various URL formats
+             * Supports full URLs, youtu.be short links, and plain video IDs
+             * @param {string} videoInput - YouTube URL or video ID
+             * @returns {string} - Clean video ID
+             */
+            function extractVideoId(videoInput) {
+                // If it's already just the video ID (no URL), return it
+                if (!videoInput.includes('youtube.com') && !videoInput.includes('youtu.be')) {
+                    // Remove any query parameters if present
+                    return videoInput.split('?')[0];
+                }
+
+                // Extract video ID from full YouTube URL
+                const urlMatch = videoInput.match(/[?&]v=([^#\&\?]*)/);
+                if (urlMatch) {
+                    return urlMatch[1];
+                }
+
+                // Handle youtu.be short links
+                const shortMatch = videoInput.match(/youtu\.be\/([^#\&\?]*)/);
+                if (shortMatch) {
+                    return shortMatch[1];
+                }
+
+                // Fallback: return the input as-is
+                return videoInput;
+            }
+
+            // ==========================================
+            // YOUTUBE API FUNCTIONS (LEGACY)
+            // ==========================================
+
+            /**
+             * Legacy YouTube API initialization (no longer used with iframe embedding)
+             * @deprecated Using iframe embedding instead of YouTube API
+             */
+            function initializePlayer(videoID) {
+                // This function is no longer needed for basic embedding
+            }
+
+            /**
+             * Legacy YouTube API event handler
+             * @deprecated Using iframe embedding instead of YouTube API
+             */
+            function onPlayerReady(event) {
+                // No longer using YouTube API
+            }
+
+            /**
+             * Legacy YouTube API event handler
+             * @deprecated Using iframe embedding instead of YouTube API
+             */
+            function onPlayerStateChange(event) {
+                // No longer using YouTube API
+            }
+
+            // ==========================================
+            // SONG LOADING FUNCTIONS
+            // ==========================================
+
+            /**
+             * Loads and plays a song by ID from the input field
+             * Updates UI with song info and loads YouTube video
+             */
+            function loadSong() {
+                const songID = document.getElementById('songID').value.trim();
+
+                if (!songID) {
+                    showMessage('Please enter a song number', 'error');
+                    return;
+                }
+
+                // Fetch from backend or use sample data
+                let songInfo = songDatabase[songID];
+
+                if (!songInfo) {
+                    showMessage(`Song #${songID} not found`, 'error');
+                    return;
+                }
+
+                // Update current song tracking
+                currentSongID = songID;
+                document.getElementById('songTitle').innerText = songInfo.title;
+                document.getElementById('songArtist').innerText = songInfo.artist;
+
+                // Extract video ID from full URL or use as-is
+                const videoID = extractVideoId(songInfo.videoID);
+
+                // Load YouTube video using embed URL with autoplay
+                const embedUrl = `https://www.youtube.com/embed/${videoID}?autoplay=1`;
+                document.getElementById('youtubeVideo').src = embedUrl;
+
+                showMessage(`Now playing: ${songInfo.title}`, 'success');
+            }
+
+            /**
+             * Adds current song to the reservation queue
+             * Validates song exists before adding
+             */
+            function reserveSong() {
+                const songID = document.getElementById('songID').value.trim();
+
+                if (!songID) {
+                    showMessage('Please enter a song number', 'error');
+                    return;
+                }
+
+                let songInfo = songDatabase[songID];
+
+                if (!songInfo) {
+                    showMessage(`Song #${songID} not found`, 'error');
+                    return;
+                }
+
+                // Add song to queue with ID and song data
+                reservedSongs.push({ id: songID, ...songInfo });
+                updateQueueDisplay();
+                showMessage(`${songInfo.title} reserved!`, 'success');
+                document.getElementById('songID').value = ''; // Clear input
+            }
+
+            // ==========================================
+            // QUEUE MANAGEMENT FUNCTIONS
+            // ==========================================
+
+            /**
+             * Removes a song from the queue by index
+             * @param {number} index - Position in queue array to remove
+             */
+            function removeFromQueue(index) {
+                reservedSongs.splice(index, 1);
+                updateQueueDisplay();
+            }
+
+            /**
+             * Plays a song from the queue and removes it from queue
+             * @param {Event} event - Click event (prevented to avoid bubbling)
+             * @param {number} index - Position in queue array to play
+             */
+            function playFromQueue(event, index) {
+                event.preventDefault();
+                event.stopPropagation();
+
+                const song = reservedSongs[index];
+
+                // Update current song tracking
+                currentSongID = song.id;
+                document.getElementById('songTitle').innerText = song.title;
+                document.getElementById('songArtist').innerText = song.artist;
+
+                // Extract video ID from full URL or use as-is
+                const videoID = extractVideoId(song.videoID);
+
+                // Load YouTube video using embed URL with autoplay
+                const embedUrl = `https://www.youtube.com/embed/${videoID}?autoplay=1`;
+                document.getElementById('youtubeVideo').src = embedUrl;
+
+                // Remove the played song from queue
+                reservedSongs.splice(index, 1);
+                updateQueueDisplay();
+                showMessage(`Now playing: ${song.title}`, 'success');
+
+                return false;
+            }
+
+            /**
+             * Updates the visual display of the song queue
+             * Shows all reserved songs with play/remove buttons
+             */
+            function updateQueueDisplay() {
+                const queueList = document.getElementById('queueList');
+                queueList.innerHTML = '';
+
+                if (reservedSongs.length === 0) {
+                    queueList.innerHTML = '<li style="color: #999; padding: 10px;">No songs reserved</li>';
+                    return;
+                }
+
+                // Create list item for each reserved song
+                reservedSongs.forEach((song, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'queue-item';
+                    li.innerHTML = `
+                        <div>
+                            <div style="font-weight: bold; color: #333;">#${song.id}: ${song.title}</div>
+                            <div style="font-size: 0.9em; color: #666;">${song.artist}</div>
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button type="button" class="play-btn" onclick="playFromQueue(event, ${index}); return false;">Play</button>
+                            <button type="button" class="remove-btn" onclick="removeFromQueue(${index}); return false;">Remove</button>
+                        </div>
+                    `;
+                    queueList.appendChild(li);
+                });
+            }
+
+            // ==========================================
+            // SONGBOOK FUNCTIONS
+            // ==========================================
+
+            /**
+             * Toggles the visibility of the songbook sidebar
+             * Adds/removes 'open' class for slide animation
+             */
+            function toggleSongBookSidebar() {
+                const sidebar = document.getElementById('songbookSidebar');
+                sidebar.classList.toggle('open');
+            }
+
+            /**
+             * Populates the songbook with filtered and sorted songs
+             * @param {string} category - Filter category ('all' or specific letter A-Z)
+             */
+            function populateSongBook(category = 'all') {
+                const songList = document.getElementById('songList');
+                songList.innerHTML = '';
+
+                // Filter songs by category (first letter or 'all')
+                const filteredSongs = Object.entries(songDatabase).filter(([id, song]) => {
+                    if (category === 'all') return true;
+                    return song.title.charAt(0).toUpperCase() === category;
+                }).sort(([aId, aSong], [bId, bSong]) => {
+                    // Custom sorting: Numbers first (ascending), then letters (alphabetical)
+                    const aTitle = aSong.title.toUpperCase();
+                    const bTitle = bSong.title.toUpperCase();
+
+                    const aFirst = aTitle.charAt(0);
+                    const bFirst = bTitle.charAt(0);
+
+                    // Check if first character is a number using regex
+                    const aIsNumber = /^\d/.test(aFirst);
+                    const bIsNumber = /^\d/.test(bFirst);
+
+                    // Numbers always come before letters
+                    if (aIsNumber && !bIsNumber) return -1;
+                    if (!aIsNumber && bIsNumber) return 1;
+
+                    // Both numbers: sort numerically by the leading number
+                    if (aIsNumber && bIsNumber) {
+                        const aNum = parseInt(aTitle.match(/^\d+/)[0]);
+                        const bNum = parseInt(bTitle.match(/^\d+/)[0]);
+                        if (aNum !== bNum) return aNum - bNum;
+                        // If numbers are equal, sort alphabetically by the rest of title
+                        return aTitle.localeCompare(bTitle);
+                    }
+
+                    // Both letters: sort alphabetically using localeCompare
+                    return aTitle.localeCompare(bTitle);
+                });
+
+                // Create song item elements for each filtered/sorted song
+                filteredSongs.forEach(([songId, song]) => {
+                    const songDiv = document.createElement('div');
+                    songDiv.className = 'song-item';
+                    songDiv.onclick = () => selectSongFromBook(songId);
+                    songDiv.innerHTML = `
+                        <div class="song-item-title">#${songId}: ${song.title}</div>
+                        <div class="song-item-artist">${song.artist}</div>
+                    `;
+                    songList.appendChild(songDiv);
+                });
+            }
+
+            /**
+             * Selects a song from the songbook and fills the input field
+             * @param {string} songId - The song ID to select
+             */
+            function selectSongFromBook(songId) {
+                document.getElementById('songID').value = songId;
+                // Optionally auto-load the song (currently commented out)
+                // loadSong();
+            }
+
+            /**
+             * Handles category filter changes and updates songbook display
+             */
+            function filterSongs() {
+                const category = document.getElementById('categoryFilter').value;
+                populateSongBook(category);
+            }
+
+            // ==========================================
+            // EVENT LISTENERS & INITIALIZATION
+            // ==========================================
+
+            // Button click event listeners
+            document.getElementById('loadSong').addEventListener('click', loadSong);
+            document.getElementById('reserveSong').addEventListener('click', reserveSong);
+
+            // Keyboard shortcut: Enter key loads song
+            document.getElementById('songID').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') loadSong();
+            });
+
+            // ==========================================
+            // APPLICATION INITIALIZATION
+            // ==========================================
+
+            // Initialize the application when DOM is ready
+            loadSongsFromStorage();     // Load any admin-saved songs from localStorage
+            updateQueueDisplay();       // Display empty queue initially
+            populateCategories();       // Populate category filter dropdown
+            populateSongBook();         // Display all songs in songbook
+        </script>
+    </body>
+</html>

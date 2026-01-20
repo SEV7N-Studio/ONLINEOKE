@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feedback - ONLINEOKE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .feedback-form {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 16px;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.3);
+        }
+        .rating-stars {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+        }
+        .star {
+            font-size: 24px;
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .star:hover,
+        .star.active {
+            color: #ffd700;
+        }
+        .submit-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .submit-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .comments-section {
+            margin-top: 30px;
+        }
+        .comments-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .comments-header h2 {
+            color: #ffd700;
+            font-size: 1.5em;
+        }
+        .sort-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid #667eea;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .sort-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .comment {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .comment-author {
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .comment-date {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        .comment-rating {
+            margin: 10px 0;
+        }
+        .stars-display {
+            color: #ffd700;
+        }
+        .comment-text {
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        .comment-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .like-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        .like-btn:hover {
+            transform: scale(1.1);
+        }
+        .like-btn.liked {
+            color: #ff4757;
+        }
+        .like-count {
+            font-weight: bold;
+        }
+        .reply-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+        .reply-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .no-comments {
+            text-align: center;
+            padding: 40px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .comment-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+            .stats {
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Feedback & Comments</h1>
+            <p>Share your thoughts about ONLINEOKE and connect with other karaoke fans!</p>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-number" id="totalComments">0</div>
+                <div class="stat-label">Comments</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="totalLikes">0</div>
+                <div class="stat-label">Total Likes</div>
+            </div>
+            <div class="stat">
+                <div class="stat-number" id="avgRating">0</div>
+                <div class="stat-label">Avg Rating</div>
+            </div>
+        </div>
+
+        <div class="feedback-form">
+            <h2 style="color: #ffd700; margin-bottom: 20px;">Share Your Feedback</h2>
+            <form id="feedbackForm">
+                <div class="form-group">
+                    <label for="name">Your Name *</label>
+                    <input type="text" id="name" required placeholder="Enter your name">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email (optional)</label>
+                    <input type="email" id="email" placeholder="your@email.com">
+                </div>
+
+                <div class="form-group">
+                    <label>Rate Your Experience</label>
+                    <div class="rating-stars" id="ratingStars">
+                        <span class="star" data-rating="1">★</span>
+                        <span class="star" data-rating="2">★</span>
+                        <span class="star" data-rating="3">★</span>
+                        <span class="star" data-rating="4">★</span>
+                        <span class="star" data-rating="5">★</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="comment">Your Comment *</label>
+                    <textarea id="comment" rows="4" required placeholder="Tell us what you think about ONLINEOKE..."></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">Submit Feedback</button>
+            </form>
+        </div>
+
+        <div class="comments-section">
+            <div class="comments-header">
+                <h2>Community Comments</h2>
+                <button class="sort-btn" id="sortBtn">Sort by: Newest</button>
+            </div>
+            <div id="commentsList">
+                <div class="no-comments">
+                    <p>No comments yet. Be the first to share your thoughts!</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="index.html" class="back-link">← Back to Karaoke</a>
+        </div>
+    </div>
+
+    <script>
+        // Load comments from localStorage
+        let comments = JSON.parse(localStorage.getItem('karaokeComments')) || [];
+        let sortOrder = 'newest';
+
+        // DOM elements
+        const feedbackForm = document.getElementById('feedbackForm');
+        const commentsList = document.getElementById('commentsList');
+        const sortBtn = document.getElementById('sortBtn');
+        const ratingStars = document.getElementById('ratingStars');
+        let selectedRating = 0;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            loadComments();
+            updateStats();
+
+            // Star rating functionality
+            ratingStars.addEventListener('click', function(e) {
+                if (e.target.classList.contains('star')) {
+                    selectedRating = parseInt(e.target.dataset.rating);
+                    updateStarDisplay();
+                }
+            });
+
+            // Form submission
+            feedbackForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitFeedback();
+            });
+
+            // Sort button
+            sortBtn.addEventListener('click', function() {
+                toggleSort();
+            });
+        });
+
+        function updateStarDisplay() {
+            const stars = ratingStars.querySelectorAll('.star');
+            stars.forEach((star, index) => {
+                if (index < selectedRating) {
+                    star.classList.add('active');
+                } else {
+                    star.classList.remove('active');
+                }
+            });
+        }
+
+        function submitFeedback() {
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const comment = document.getElementById('comment').value.trim();
+
+            if (!name || !comment) {
+                alert('Please fill in all required fields.');
+                return;
+            }
+
+            const newComment = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                rating: selectedRating,
+                comment: comment,
+                date: new Date().toISOString(),
+                likes: 0,
+                likedBy: []
+            };
+
+            comments.unshift(newComment);
+            saveComments();
+            loadComments();
+            updateStats();
+
+            // Reset form
+            feedbackForm.reset();
+            selectedRating = 0;
+            updateStarDisplay();
+
+            alert('Thank you for your feedback!');
+        }
+
+        function loadComments() {
+            if (comments.length === 0) {
+                commentsList.innerHTML = '<div class="no-comments"><p>No comments yet. Be the first to share your thoughts!</p></div>';
+                return;
+            }
+
+            // Sort comments
+            const sortedComments = [...comments].sort((a, b) => {
+                if (sortOrder === 'newest') {
+                    return new Date(b.date) - new Date(a.date);
+                } else if (sortOrder === 'oldest') {
+                    return new Date(a.date) - new Date(b.date);
+                } else if (sortOrder === 'most-liked') {
+                    return b.likes - a.likes;
+                }
+            });
+
+            commentsList.innerHTML = sortedComments.map(comment => createCommentHTML(comment)).join('');
+        }
+
+        function createCommentHTML(comment) {
+            const date = new Date(comment.date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            const stars = '★'.repeat(comment.rating) + '☆'.repeat(5 - comment.rating);
+            const isLiked = comment.likedBy.includes(getUserIP()) || localStorage.getItem(`liked_${comment.id}`) === 'true';
+
+            return `
+                <div class="comment" data-id="${comment.id}">
+                    <div class="comment-header">
+                        <div class="comment-author">${escapeHtml(comment.name)}</div>
+                        <div class="comment-date">${date}</div>
+                    </div>
+                    ${comment.rating > 0 ? `<div class="comment-rating"><span class="stars-display">${stars}</span></div>` : ''}
+                    <div class="comment-text">${escapeHtml(comment.comment).replace(/\n/g, '<br>')}</div>
+                    <div class="comment-actions">
+                        <button class="like-btn ${isLiked ? 'liked' : ''}" onclick="toggleLike(${comment.id})">
+                            ❤️ <span class="like-count">${comment.likes}</span>
+                        </button>
+                        <button class="reply-btn" onclick="replyToComment(${comment.id})">Reply</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleLike(commentId) {
+            const comment = comments.find(c => c.id === commentId);
+            if (!comment) return;
+
+            const userIdentifier = getUserIP() || `user_${Date.now()}`;
+            const isLiked = comment.likedBy.includes(userIdentifier);
+
+            if (isLiked) {
+                comment.likes--;
+                comment.likedBy = comment.likedBy.filter(id => id !== userIdentifier);
+                localStorage.removeItem(`liked_${commentId}`);
+            } else {
+                comment.likes++;
+                comment.likedBy.push(userIdentifier);
+                localStorage.setItem(`liked_${commentId}`, 'true');
+            }
+
+            saveComments();
+            loadComments();
+            updateStats();
+        }
+
+        function replyToComment(commentId) {
+            const comment = comments.find(c => c.id === commentId);
+            if (comment) {
+                document.getElementById('comment').value = `@${comment.name} `;
+                document.getElementById('comment').focus();
+            }
+        }
+
+        function toggleSort() {
+            if (sortOrder === 'newest') {
+                sortOrder = 'most-liked';
+                sortBtn.textContent = 'Sort by: Most Liked';
+            } else if (sortOrder === 'most-liked') {
+                sortOrder = 'oldest';
+                sortBtn.textContent = 'Sort by: Oldest';
+            } else {
+                sortOrder = 'newest';
+                sortBtn.textContent = 'Sort by: Newest';
+            }
+            loadComments();
+        }
+
+        function updateStats() {
+            const totalComments = comments.length;
+            const totalLikes = comments.reduce((sum, comment) => sum + comment.likes, 0);
+            const avgRating = totalComments > 0 ?
+                (comments.reduce((sum, comment) => sum + comment.rating, 0) / totalComments).toFixed(1) : 0;
+
+            document.getElementById('totalComments').textContent = totalComments;
+            document.getElementById('totalLikes').textContent = totalLikes;
+            document.getElementById('avgRating').textContent = avgRating;
+        }
+
+        function saveComments() {
+            localStorage.setItem('karaokeComments', JSON.stringify(comments));
+        }
+
+        function getUserIP() {
+            // Simple identifier based on session
+            return localStorage.getItem('userSessionId') || (() => {
+                const id = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('userSessionId', id);
+                return id;
+            })();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

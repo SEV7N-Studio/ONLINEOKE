@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - ONLINEOKE</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: white;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .access-denied {
+            text-align: center;
+            padding: 50px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .access-denied h2 {
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+        .password-form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+        .password-input {
+            padding: 12px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            font-size: 16px;
+            width: 250px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        .password-input:focus {
+            outline: none;
+            border-color: #ffd700;
+        }
+        .admin-content {
+            display: none;
+        }
+        .admin-content.show {
+            display: block;
+        }
+        .add-song-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+        .add-song-section h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .add-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        .add-btn:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .songs-section {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 25px;
+            border-radius: 10px;
+        }
+        .songs-section h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .songs-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 100px;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd700;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .song-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .song-info {
+            flex: 1;
+            min-width: 200px;
+        }
+        .song-title {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 5px;
+        }
+        .song-artist {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9em;
+        }
+        .song-id {
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+        .song-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .edit-btn {
+            background: #ffd700;
+            color: #333;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .edit-btn:hover {
+            background: #e6c200;
+        }
+        .delete-btn {
+            background: #f56565;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .delete-btn:hover {
+            background: #e53e3e;
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            transition: all 0.3s;
+        }
+        .back-link:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .message.success {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+        .message.error {
+            background: #fed7d7;
+            color: #742a2a;
+        }
+        .edit-form {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+        }
+        .save-btn {
+            background: #48bb78;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .cancel-btn {
+            background: #a0aec0;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+            .song-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .song-actions {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎵 Admin Panel</h1>
+            <p>Manage your ONLINEOKE song database</p>
+        </div>
+
+        <div id="accessDenied" class="access-denied">
+            <h2>🔒 Access Restricted</h2>
+            <p>This page is only accessible to administrators.</p>
+            <form class="password-form" onsubmit="checkPassword(event)">
+                <input type="password" class="password-input" id="adminPassword" placeholder="Enter admin password" required>
+                <button type="submit" class="add-btn">Access Admin Panel</button>
+            </form>
+        </div>
+
+        <div id="adminContent" class="admin-content">
+            <div id="message" class="message" style="display: none;"></div>
+
+            <div class="add-song-section">
+                <h2>Add New Song</h2>
+                <form id="addSongForm" onsubmit="addSong(event)">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="songTitle">Song Title *</label>
+                            <input type="text" id="songTitle" required placeholder="Enter song title">
+                        </div>
+                        <div class="form-group">
+                            <label for="songArtist">Artist *</label>
+                            <input type="text" id="songArtist" required placeholder="Enter artist name">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="songLink">YouTube Link *</label>
+                            <input type="url" id="songLink" required placeholder="https://youtu.be/... or https://www.youtube.com/watch?v=...">
+                        </div>
+                        <div class="form-group">
+                            <label for="customId">Custom ID (optional)</label>
+                            <input type="number" id="customId" placeholder="Leave empty for auto-generated ID">
+                        </div>
+                    </div>
+                    <button type="submit" class="add-btn">Add Song to Database</button>
+                </form>
+            </div>
+
+            <div class="songs-section">
+                <div class="songs-stats">
+                    <div class="stat">
+                        <div class="stat-number" id="totalSongs">0</div>
+                        <div class="stat-label">Total Songs</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number" id="lastUpdated">-</div>
+                        <div class="stat-label">Last Updated</div>
+                    </div>
+                </div>
+
+                <h2>Current Songs</h2>
+                <div id="songsList">
+                    <p style="text-align: center; padding: 40px; color: rgba(255,255,255,0.7);">Loading songs...</p>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="index.html" class="back-link">← Back to Karaoke</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin password (change this to your desired password)
+        const ADMIN_PASSWORD = "admin123";
+
+        let songs = {};
+        let isAuthenticated = false;
+
+        // Check URL parameter for direct access (optional)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('admin') === 'true') {
+            isAuthenticated = true;
+            showAdminContent();
+        }
+
+        function checkPassword(event) {
+            event.preventDefault();
+            const password = document.getElementById('adminPassword').value;
+
+            if (password === ADMIN_PASSWORD) {
+                isAuthenticated = true;
+                showAdminContent();
+            } else {
+                showMessage('Incorrect password. Access denied.', 'error');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function showAdminContent() {
+            document.getElementById('accessDenied').style.display = 'none';
+            document.getElementById('adminContent').classList.add('show');
+            loadSongs();
+        }
+
+        function loadSongs() {
+            // Load songs from main application (stored in localStorage with main app)
+            // For this demo, we'll create a sample database. In real implementation, you'd load from the main app.
+
+            // Try to load from localStorage first (shared with main app)
+            const savedSongs = localStorage.getItem('karaokeSongs');
+            if (savedSongs) {
+                songs = JSON.parse(savedSongs);
+            } else {
+                // Sample songs - replace with actual loading from main app
+                songs = {
+                    1020: {"title":"Angels","artist":"Robbie Williams","videoID":"https://youtu.be/zPWPuQIClAM?si=10DD4-Ab-XKhAefO"},
+                    1185: {"title":"Beautiful in White","artist":"Shane Filan","videoID":"https://www.youtube.com/watch?v=c_zjgZaUj1w"},
+                    1375: {"title":"All of Me","artist":"John Legend","videoID":"https://youtu.be/x9vVGaxxiyI?si=uP8rCofhjq6ZVE26"}
+                };
+            }
+
+            updateStats();
+            displaySongs();
+        }
+
+        function addSong(event) {
+            event.preventDefault();
+
+            const title = document.getElementById('songTitle').value.trim();
+            const artist = document.getElementById('songArtist').value.trim();
+            const link = document.getElementById('songLink').value.trim();
+            const customId = document.getElementById('customId').value;
+
+            if (!title || !artist || !link) {
+                showMessage('Please fill in all required fields.', 'error');
+                return;
+            }
+
+            // Generate ID
+            let songId;
+            if (customId && customId > 0) {
+                songId = parseInt(customId);
+                if (songs[songId]) {
+                    showMessage('Custom ID already exists. Please choose a different ID.', 'error');
+                    return;
+                }
+            } else {
+                // Auto-generate a random 4-digit ID
+                do {
+                    songId = Math.floor(Math.random() * 9000) + 1000;
+                } while (songs[songId]);
+            }
+
+            // Extract video ID from URL
+            const videoId = extractVideoId(link);
+            if (!videoId) {
+                showMessage('Invalid YouTube URL. Please provide a valid YouTube link.', 'error');
+                return;
+            }
+
+            // Add song
+            songs[songId] = {
+                title: title,
+                artist: artist,
+                videoID: link
+            };
+
+            // Save to localStorage
+            saveSongs();
+
+            // Update display
+            updateStats();
+            displaySongs();
+
+            // Reset form
+            document.getElementById('addSongForm').reset();
+
+            showMessage(`Song "${title}" added successfully with ID: ${songId}`, 'success');
+        }
+
+        function extractVideoId(url) {
+            // Extract video ID from various YouTube URL formats
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/,
+                /youtube\.com\/embed\/([^&\n?#]+)/
+            ];
+
+            for (const pattern of patterns) {
+                const match = url.match(pattern);
+                if (match) return match[1];
+            }
+            return null;
+        }
+
+        function displaySongs() {
+            const songsList = document.getElementById('songsList');
+            const songIds = Object.keys(songs).sort((a, b) => parseInt(a) - parseInt(b));
+
+            if (songIds.length === 0) {
+                songsList.innerHTML = '<p style="text-align: center; padding: 40px; color: rgba(255,255,255,0.7);">No songs in database yet.</p>';
+                return;
+            }
+
+            songsList.innerHTML = songIds.map(id => createSongHTML(id, songs[id])).join('');
+        }
+
+        function createSongHTML(id, song) {
+            return `
+                <div class="song-item" id="song-${id}">
+                    <div class="song-info">
+                        <div class="song-title">${escapeHtml(song.title)}</div>
+                        <div class="song-artist">by ${escapeHtml(song.artist)}</div>
+                        <span class="song-id">ID: ${id}</span>
+                    </div>
+                    <div class="song-actions">
+                        <button class="edit-btn" onclick="editSong(${id})">Edit</button>
+                        <button class="delete-btn" onclick="deleteSong(${id})">Delete</button>
+                    </div>
+                    <div class="edit-form" id="edit-form-${id}" style="display: none;">
+                        <input type="text" id="edit-title-${id}" value="${escapeHtml(song.title)}" required>
+                        <input type="text" id="edit-artist-${id}" value="${escapeHtml(song.artist)}" required>
+                        <input type="url" id="edit-link-${id}" value="${song.videoID}" required>
+                        <button class="save-btn" onclick="saveEdit(${id})">Save</button>
+                        <button class="cancel-btn" onclick="cancelEdit(${id})">Cancel</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function editSong(id) {
+            const editForm = document.getElementById(`edit-form-${id}`);
+            const songItem = document.getElementById(`song-${id}`);
+
+            // Hide other edit forms
+            document.querySelectorAll('.edit-form').forEach(form => {
+                if (form.id !== `edit-form-${id}`) {
+                    form.style.display = 'none';
+                }
+            });
+
+            editForm.style.display = editForm.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function saveEdit(id) {
+            const title = document.getElementById(`edit-title-${id}`).value.trim();
+            const artist = document.getElementById(`edit-artist-${id}`).value.trim();
+            const link = document.getElementById(`edit-link-${id}`).value.trim();
+
+            if (!title || !artist || !link) {
+                showMessage('Please fill in all fields.', 'error');
+                return;
+            }
+
+            const videoId = extractVideoId(link);
+            if (!videoId) {
+                showMessage('Invalid YouTube URL.', 'error');
+                return;
+            }
+
+            songs[id] = {
+                title: title,
+                artist: artist,
+                videoID: link
+            };
+
+            saveSongs();
+            displaySongs();
+            showMessage('Song updated successfully!', 'success');
+        }
+
+        function cancelEdit(id) {
+            document.getElementById(`edit-form-${id}`).style.display = 'none';
+        }
+
+        function deleteSong(id) {
+            if (confirm(`Are you sure you want to delete "${songs[id].title}"?`)) {
+                delete songs[id];
+                saveSongs();
+                updateStats();
+                displaySongs();
+                showMessage('Song deleted successfully!', 'success');
+            }
+        }
+
+        function saveSongs() {
+            localStorage.setItem('karaokeSongs', JSON.stringify(songs));
+            localStorage.setItem('lastUpdated', new Date().toISOString());
+        }
+
+        function updateStats() {
+            const totalSongs = Object.keys(songs).length;
+            document.getElementById('totalSongs').textContent = totalSongs;
+
+            const lastUpdated = localStorage.getItem('lastUpdated');
+            if (lastUpdated) {
+                const date = new Date(lastUpdated);
+                document.getElementById('lastUpdated').textContent = date.toLocaleDateString();
+            } else {
+                document.getElementById('lastUpdated').textContent = 'Never';
+            }
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Export function for updating main application (this would be called to sync with main app)
+        function exportToMainApp() {
+            // This function would update the main application's songDatabase
+            // For now, we'll just show how it could work
+            const exportData = JSON.stringify(songs, null, 4);
+            console.log('Export data:', exportData);
+            showMessage('Songs exported to console. Copy this data to update your main application.', 'success');
+        }
+
+        // Make export function available globally
+        window.exportToMainApp = exportToMainApp;
+    </script>
+</body>
+</html>
